@@ -1,0 +1,116 @@
+@startuml Coffee Shop Core ERD
+!theme cerulean-outline
+
+title Coffee Shop System - Core Business Entities
+
+' Styling
+skinparam entity {
+    BackgroundColor #E3F2FD
+    BorderColor #1976D2
+    FontStyle bold
+}
+
+skinparam rectangle {
+    BackgroundColor #FFF8E1
+    BorderColor #F57C00
+}
+
+' Core Business Entities
+entity categories {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : CHAR(36)
+    * **name** : VARCHAR(255)
+    o **description** : TEXT
+}
+
+entity menus {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : CHAR(36)
+    * **name** : VARCHAR(255)
+    * **price** : INT
+    * **available** : BOOLEAN
+    * **category_id** : BIGINT <<FK>>
+    o **description** : TEXT
+    o **image** : VARCHAR(255)
+}
+
+entity tables {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : CHAR(36)
+    * **name** : VARCHAR(255)
+    * **code** : VARCHAR(255)
+    * **status** : ENUM
+}
+
+entity orders {
+    * **id** : BIGINT <<PK>>
+    --
+    o **table_id** : BIGINT <<FK>>
+    * **customer_name** : VARCHAR(255)
+    * **total_price** : INT
+    o **note** : TEXT
+}
+
+entity order_items {
+    * **id** : BIGINT <<PK>>
+    --
+    * **order_id** : BIGINT <<FK>>
+    * **menu_id** : BIGINT <<FK>>
+    * **quantity** : INT
+    * **status** : ENUM
+    o **options** : JSON
+}
+
+entity menu_options {
+    * **id** : BIGINT <<PK>>
+    --
+    * **menu_id** : BIGINT <<FK>>
+    * **name** : VARCHAR(255)
+    * **extra_price** : INT
+}
+
+entity users {
+    * **id** : BIGINT <<PK>>
+    --
+    * **name** : VARCHAR(255)
+    * **email** : VARCHAR(255)
+    * **is_active** : BOOLEAN
+}
+
+' Relationships with cardinality
+categories ||--o{ menus : "1:N"
+menus ||--o{ menu_options : "1:N"
+tables ||--o{ orders : "1:N"
+orders ||--o{ order_items : "1:N"
+menus ||--o{ order_items : "1:N"
+
+' Notes for key business rules
+note right of orders
+    **Order Types:**
+    • Dine-in (with table_id)
+    • Takeaway (table_id = NULL)
+    
+    **Status Tracking:**
+    Total calculated from order_items
+end note
+
+note bottom of order_items
+    **Status Flow:**
+    waiting → processing → done
+    
+    **JSON Options:**
+    {"size":"large", "ice":"no"}
+end note
+
+note top of categories
+    **Categories:**
+    • Makanan
+    • Minuman Kopi  
+    • Minuman Non-Kopi
+    • Snack & Dessert
+end note
+
+@enduml

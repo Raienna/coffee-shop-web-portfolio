@@ -1,0 +1,287 @@
+@startuml Coffee Shop ERD
+!define ENTITY_COLOR #E1F5FE
+!define WEAK_ENTITY_COLOR #FFF3E0
+!define RELATIONSHIP_COLOR #F3E5F5
+
+skinparam entity {
+    BackgroundColor ENTITY_COLOR
+    BorderColor #1976D2
+    FontStyle bold
+}
+
+skinparam rectangle {
+    BackgroundColor WEAK_ENTITY_COLOR
+    BorderColor #F57C00
+}
+
+title Coffee Shop Order Management System - Entity Relationship Diagram
+
+' Main Business Entities
+entity categories {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : CHAR(36) <<UK>>
+    * **name** : VARCHAR(255)
+    o **description** : TEXT
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+entity menus {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : CHAR(36) <<UK>>
+    * **name** : VARCHAR(255)
+    o **description** : TEXT
+    * **price** : INT
+    o **image** : VARCHAR(255)
+    * **available** : BOOLEAN
+    * **category_id** : BIGINT <<FK>>
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+entity tables {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : CHAR(36) <<UK>>
+    * **name** : VARCHAR(255)
+    * **code** : VARCHAR(255) <<UK>>
+    * **status** : ENUM
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+entity users {
+    * **id** : BIGINT <<PK>>
+    --
+    * **name** : VARCHAR(255)
+    * **email** : VARCHAR(255) <<UK>>
+    * **password** : VARCHAR(255)
+    * **is_active** : BOOLEAN
+    o **email_verified_at** : TIMESTAMP
+    o **remember_token** : VARCHAR(100)
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+' Order Management Entities
+entity orders {
+    * **id** : BIGINT <<PK>>
+    --
+    o **table_id** : BIGINT <<FK>>
+    * **customer_name** : VARCHAR(255)
+    * **total_price** : INT
+    o **note** : TEXT
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+entity order_items {
+    * **id** : BIGINT <<PK>>
+    --
+    * **order_id** : BIGINT <<FK>>
+    * **menu_id** : BIGINT <<FK>>
+    * **quantity** : INT
+    * **status** : ENUM
+    o **options** : JSON
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+' Menu Customization
+entity menu_options {
+    * **id** : BIGINT <<PK>>
+    --
+    * **menu_id** : BIGINT <<FK>>
+    * **name** : VARCHAR(255)
+    * **extra_price** : INT
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+' Content Management
+entity faqs {
+    * **id** : BIGINT <<PK>>
+    --
+    * **question** : TEXT
+    * **answer** : TEXT
+    * **category** : VARCHAR(255)
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+entity footers {
+    * **id** : BIGINT <<PK>>
+    --
+    * **key_name** : VARCHAR(255) <<UK>>
+    * **value** : TEXT
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+' Permission System (Laravel Spatie)
+entity roles {
+    * **id** : BIGINT <<PK>>
+    --
+    * **name** : VARCHAR(255)
+    * **guard_name** : VARCHAR(255)
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+entity permissions {
+    * **id** : BIGINT <<PK>>
+    --
+    * **name** : VARCHAR(255)
+    * **guard_name** : VARCHAR(255)
+    * **created_at** : TIMESTAMP
+    * **updated_at** : TIMESTAMP
+}
+
+' Junction Tables for Many-to-Many Relationships
+entity model_has_roles {
+    * **role_id** : BIGINT <<FK>>
+    * **model_type** : VARCHAR(255)
+    * **model_id** : BIGINT
+}
+
+entity model_has_permissions {
+    * **permission_id** : BIGINT <<FK>>
+    * **model_type** : VARCHAR(255)
+    * **model_id** : BIGINT
+}
+
+entity role_has_permissions {
+    * **permission_id** : BIGINT <<FK>>
+    * **role_id** : BIGINT <<FK>>
+}
+
+' Laravel System Tables
+entity cache {
+    * **key** : VARCHAR(255) <<PK>>
+    --
+    * **value** : MEDIUMTEXT
+    * **expiration** : INT
+}
+
+entity cache_locks {
+    * **key** : VARCHAR(255) <<PK>>
+    --
+    * **owner** : VARCHAR(255)
+    * **expiration** : INT
+}
+
+entity jobs {
+    * **id** : BIGINT <<PK>>
+    --
+    * **queue** : VARCHAR(255)
+    * **payload** : LONGTEXT
+    * **attempts** : TINYINT
+    o **reserved_at** : INT
+    * **available_at** : INT
+    * **created_at** : INT
+}
+
+entity job_batches {
+    * **id** : VARCHAR(255) <<PK>>
+    --
+    * **name** : VARCHAR(255)
+    * **total_jobs** : INT
+    * **pending_jobs** : INT
+    * **failed_jobs** : INT
+    * **failed_job_ids** : LONGTEXT
+    o **options** : MEDIUMTEXT
+    o **cancelled_at** : INT
+    * **created_at** : INT
+    o **finished_at** : INT
+}
+
+entity failed_jobs {
+    * **id** : BIGINT <<PK>>
+    --
+    * **uuid** : VARCHAR(255) <<UK>>
+    * **connection** : TEXT
+    * **queue** : TEXT
+    * **payload** : LONGTEXT
+    * **exception** : LONGTEXT
+    * **failed_at** : TIMESTAMP
+}
+
+entity sessions {
+    * **id** : VARCHAR(255) <<PK>>
+    --
+    o **user_id** : BIGINT <<FK>>
+    o **ip_address** : VARCHAR(45)
+    o **user_agent** : TEXT
+    * **payload** : LONGTEXT
+    * **last_activity** : INT
+}
+
+' RELATIONSHIPS
+
+' Category -> Menu (One-to-Many)
+categories ||--o{ menus : "has many"
+
+' Menu -> Menu Options (One-to-Many)
+menus ||--o{ menu_options : "has many options"
+
+' Table -> Orders (One-to-Many)
+tables ||--o{ orders : "serves many"
+
+' Order -> Order Items (One-to-Many)
+orders ||--o{ order_items : "contains many items"
+
+' Menu -> Order Items (One-to-Many)
+menus ||--o{ order_items : "appears in many orders"
+
+' Permission System Relationships
+roles ||--o{ model_has_roles : "assigned to"
+permissions ||--o{ model_has_permissions : "granted to"
+roles ||--o{ role_has_permissions : "has"
+permissions ||--o{ role_has_permissions : "belongs to"
+
+' User Sessions
+users ||--o{ sessions : "has sessions"
+
+' Notes and Constraints
+note right of categories
+    **Business Rules:**
+    - Categories organize menu items
+    - Each category can have multiple menus
+    - Categories cannot be deleted if menus exist
+end note
+
+note right of orders
+    **Order Processing:**
+    - Orders can be dine-in (with table) or takeaway (no table)
+    - Total price calculated from order items
+    - Customer name required for all orders
+end note
+
+note right of order_items
+    **Status Flow:**
+    waiting → processing → done
+    
+    **JSON Options Examples:**
+    {"size": "large", "ice": "no ice"}
+    {"extra_shot": 2, "milk": "oat milk"}
+end note
+
+note right of menu_options
+    **Customization System:**
+    - Hot/Ice options
+    - Size variations
+    - Extra ingredients
+    - Special requests
+end note
+
+note bottom of permissions
+    **Security Framework:**
+    - Role-based access control
+    - Granular permissions
+    - Multi-guard support
+    - Audit trail capability
+end note
+
+@enduml

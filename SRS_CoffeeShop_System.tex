@@ -1,0 +1,550 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+% Page setup
+\geometry{left=3cm,right=2cm,top=2.5cm,bottom=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{SRS - Coffee Shop Order System}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Colors
+\definecolor{primarycolor}{RGB}{139,69,19}
+\definecolor{secondarycolor}{RGB}{210,180,140}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries\color{primarycolor}}{}{0em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{primarycolor}}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{}{0em}{}
+
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge\bfseries\color{primarycolor} Software Requirements Specification}
+    
+    \vspace{0.5cm}
+    {\Large untuk}
+    \vspace{0.5cm}
+    
+    {\Huge\bfseries Coffee Shop Order System}
+    
+    \vspace{1cm}
+    {\Large Version 1.0 approved}
+    
+    \vspace{2cm}
+    {\large Prepared by}
+    \vspace{0.5cm}
+    
+    \begin{tabular}{l}
+        \textbf{Tim Pengembang:} \\
+        NIM 1 - Nama Developer 1 \\
+        NIM 2 - Nama Developer 2 \\
+        NIM 3 - Nama Developer 3 \\
+        NIM 4 - Nama Developer 4 \\
+    \end{tabular}
+    
+    \vfill
+    {\large \today}
+\end{titlepage}
+
+% Table of Contents
+\tableofcontents
+\newpage
+
+% Revision History
+\section*{Revision History}
+\begin{longtable}{|p{3cm}|p{2.5cm}|p{5cm}|p{2cm}|}
+\hline
+\textbf{Name} & \textbf{Date} & \textbf{Reason For Changes} & \textbf{Version} \\
+\hline
+Tim Pengembang & \today & Initial document creation & 1.0 \\
+\hline
+\end{longtable}
+
+\newpage
+
+\section{Pendahuluan}
+
+\subsection{Tujuan Penulisan Dokumen}
+Dokumen Software Requirements Specification (SRS) ini bertujuan untuk mendefinisikan kebutuhan fungsional dan non-fungsional dari sistem Coffee Shop Order System. Dokumen ini akan menjadi acuan utama bagi tim pengembang dalam membangun aplikasi web berbasis Laravel untuk manajemen pemesanan di coffee shop.
+
+\subsection{Audien yang Dituju dan Pembaca yang Disarankan}
+Dokumen ini ditujukan untuk:
+\begin{itemize}
+    \item \textbf{Pengembang} - sebagai panduan teknis implementasi sistem
+    \item \textbf{Manajer Proyek} - untuk perencanaan dan monitoring pengembangan
+    \item \textbf{Quality Assurance} - sebagai dasar testing dan validasi sistem
+    \item \textbf{Stakeholder Coffee Shop} - untuk memahami fitur dan fungsi sistem
+    \item \textbf{Database Administrator} - untuk desain dan implementasi database
+    \item \textbf{System Administrator} - untuk deployment dan maintenance sistem
+\end{itemize}
+
+\subsection{Batasan Produk}
+Coffee Shop Order System adalah aplikasi web berbasis Laravel yang dirancang untuk mengotomatisasi proses pemesanan di coffee shop. Sistem ini menyediakan interface untuk pelanggan melakukan pemesanan, staff dapur mengelola pesanan, dan admin mengelola menu serta laporan. Aplikasi ini akan meningkatkan efisiensi operasional coffee shop dan memberikan pengalaman pelanggan yang lebih baik.
+
+\subsection{Definisi dan Istilah}
+\begin{itemize}
+    \item \textbf{SRS} - Software Requirements Specification, dokumen spesifikasi kebutuhan perangkat lunak
+    \item \textbf{IEEE} - Institute of Electrical and Electronics Engineering, standar internasional pengembangan perangkat lunak
+    \item \textbf{Laravel} - PHP web framework yang digunakan untuk pengembangan aplikasi
+    \item \textbf{MVC} - Model-View-Controller, arsitektur pattern aplikasi
+    \item \textbf{CRUD} - Create, Read, Update, Delete operations
+    \item \textbf{UUID} - Universally Unique Identifier
+    \item \textbf{API} - Application Programming Interface
+\end{itemize}
+
+\subsection{Referensi}
+\begin{itemize}
+    \item IEEE Std 830-1998 - IEEE Recommended Practice for Software Requirements Specifications
+    \item Laravel Documentation - https://laravel.com/docs
+    \item PHP: The Right Way - https://phptherightway.com/
+    \item Tailwind CSS Documentation - https://tailwindcss.com/docs
+\end{itemize}
+
+\newpage
+
+\section{Deskripsi Keseluruhan}
+
+\subsection{Deskripsi Produk}
+Coffee Shop Order System adalah aplikasi web manajemen pemesanan komprehensif yang dibangun menggunakan Laravel 12, Blade templating, Tailwind CSS, dan Alpine.js. Sistem ini mengimplementasikan arsitektur MVC dengan fitur role-based authentication dan permission management menggunakan Spatie Laravel Permission. Aplikasi dirancang untuk digunakan di jaringan lokal (LAN) dengan dukungan QR Code untuk akses meja dan real-time order tracking.
+
+\subsection{Fungsi Produk}
+Fungsi utama sistem meliputi:
+\begin{itemize}
+    \item \textbf{Manajemen Menu} - CRUD menu dengan kategori, gambar, harga, dan opsi (size, sugar level, ice level)
+    \item \textbf{Sistem QR Code} - Akses menu melalui QR code unik per meja (format: TBL + 6 karakter)
+    \item \textbf{Shopping Cart} - Keranjang belanja dengan session-based storage dan real-time updates
+    \item \textbf{Order Management} - Tracking status pesanan multi-level (pending → processing → done)
+    \item \textbf{Multi-Role Dashboard} - Interface terpisah untuk Customer, Kitchen Staff, Bar Staff, dan Admin
+    \item \textbf{Reporting System} - Laporan penjualan dengan filter tanggal dan export functionality
+    \item \textbf{Table Management} - Manajemen meja dengan kode unik dan assignment orders
+    \item \textbf{Content Management} - Pengelolaan FAQ dan Footer dinamis
+    \item \textbf{User Management} - Role-based access control dengan permissions granular
+\end{itemize}
+
+\subsection{Penggolongan Karakteristik Pengguna}
+
+\begin{longtable}{|p{2.5cm}|p{5cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Kategori Pengguna} & \textbf{Tugas} & \textbf{Hak Akses} & \textbf{Kemampuan yang Harus Dimiliki} \\
+\hline
+Guest Customer & Scan QR code meja, browse menu, tambah ke cart, checkout pesanan & Read menu, Create order via session & Operasi smartphone/tablet, pemahaman dasar e-commerce \\
+\hline
+Kitchen Staff & Monitor pesanan masuk, update status food items, koordinasi dengan bar & Read orders, Update item status untuk food & Pemahaman workflow dapur, multitasking \\
+\hline
+Bar Staff & Monitor pesanan minuman, update status beverage items & Read orders, Update item status untuk minuman & Pemahaman pembuatan minuman, time management \\
+\hline
+Admin & Kelola menu, kategori, meja, lihat laporan, user management & Full CRUD access untuk products, tables, orders, reports & Manajemen sistem, analisis data, decision making \\
+\hline
+Super Admin & Full system access, role \& permission management, system configuration & Full system access + user roles management & Technical knowledge, system administration \\
+\hline
+\end{longtable}
+
+\subsection{Lingkungan Operasi}
+\begin{itemize}
+    \item \textbf{Server Environment}: Linux Ubuntu 20.04+ atau Windows Server 2019+ dengan PHP 8.1+
+    \item \textbf{Web Server}: Apache 2.4+ atau Nginx 1.18+
+    \item \textbf{Database}: MySQL 8.0+ (primary) atau PostgreSQL 13+ (alternative)
+    \item \textbf{Framework}: Laravel 12 dengan Composer dependency management
+    \item \textbf{Frontend Stack}: 
+        \begin{itemize}
+            \item Blade Templates untuk server-side rendering
+            \item Tailwind CSS 2.2.19+ untuk styling
+            \item Alpine.js untuk reactive components
+            \item Font Awesome untuk iconography
+        \end{itemize}
+    \item \textbf{Development Tools}: Vite untuk asset compilation, Laravel Mix support
+    \item \textbf{Browser Support}: Chrome 90+, Firefox 85+, Safari 14+, Edge 90+
+    \item \textbf{Mobile Support}: Responsive design untuk iOS Safari dan Android Chrome
+    \item \textbf{Network}: LAN deployment dengan WiFi access untuk customer devices
+\end{itemize}
+
+\subsection{Batasan Desain dan Implementasi}
+\begin{itemize}
+    \item Sistem harus menggunakan Laravel framework versi 12
+    \item Database relasional (MySQL/PostgreSQL) wajib digunakan
+    \item Interface harus responsive dan mobile-friendly
+    \item Sistem harus mendukung multiple user concurrent access
+    \item Keamanan data menggunakan Laravel built-in security features
+    \item Performance: response time maksimal 3 detik untuk operasi standar
+    \item Storage: support untuk upload gambar menu maksimal 5MB per file
+\end{itemize}
+
+\subsection{Dokumentasi Pengguna}
+\begin{itemize}
+    \item User Manual untuk Admin Panel
+    \item Quick Start Guide untuk Kitchen Staff
+    \item Installation & Deployment Guide
+    \item API Documentation (jika diperlukan)
+    \item Troubleshooting Guide
+    \item Video Tutorial untuk setiap user role
+\end{itemize}
+
+\newpage
+
+\section{Kebutuhan Antarmuka Eksternal}
+
+\subsection{User Interfaces}
+\subsubsection{Customer Interface}
+\begin{itemize}
+    \item Landing page dengan daftar menu dalam grid layout responsive
+    \item Filter dan search functionality untuk menu
+    \item Detail produk dengan gambar, deskripsi, dan opsi
+    \item Shopping cart interface dengan quantity selector
+    \item Form pemesanan dengan input nama customer dan pilihan meja
+    \item Konfirmasi pesanan dan status tracking
+\end{itemize}
+
+\subsubsection{Kitchen Interface}
+\begin{itemize}
+    \item Dashboard pesanan dengan real-time updates
+    \item List view pesanan berdasarkan status dan waktu
+    \item Detail pesanan dengan breakdown item dan opsi
+    \item Quick action buttons untuk update status
+    \item Notification system untuk pesanan baru
+\end{itemize}
+
+\subsubsection{Admin Interface}
+\begin{itemize}
+    \item Dashboard dengan statistik dan overview
+    \item CRUD interface untuk menu, kategori, dan meja
+    \item User management panel
+    \item Reporting interface dengan filter tanggal dan export
+    \item Settings dan konfigurasi sistem
+\end{itemize}
+
+\subsection{Hardware Interface}
+\begin{itemize}
+    \item \textbf{Server Hardware}: Minimum 4GB RAM, 2 CPU cores, 50GB storage
+    \item \textbf{Client Devices}: Desktop, laptop, tablet, smartphone
+    \item \textbf{Network}: Ethernet/WiFi connection dengan minimum 10Mbps
+    \item \textbf{Printer Support}: Thermal printer untuk receipt (optional)
+    \item \textbf{Display}: Minimum resolution 1024x768, optimal 1920x1080
+\end{itemize}
+
+\subsection{Software Interface}
+\begin{itemize}
+    \item \textbf{Operating System}: Linux (Ubuntu 20.04+), Windows Server 2019+
+    \item \textbf{Web Server}: Apache 2.4+ atau Nginx 1.18+
+    \item \textbf{PHP Runtime}: PHP 8.1+ dengan ekstensi: mbstring, openssl, PDO, tokenizer
+    \item \textbf{Database}: MySQL 8.0+ atau PostgreSQL 13+
+    \item \textbf{Composer}: Dependency manager untuk PHP packages
+    \item \textbf{Node.js}: Untuk asset compilation (Vite/Laravel Mix)
+\end{itemize}
+
+\subsection{Communication Interface}
+\begin{itemize}
+    \item \textbf{HTTP/HTTPS Protocol}: Secure communication antara client-server
+    \item \textbf{REST API}: Internal API untuk AJAX requests
+    \item \textbf{WebSocket} (Optional): Real-time updates untuk kitchen orders
+    \item \textbf{Email}: SMTP untuk notifications dan reports
+    \item \textbf{File Upload}: Multipart form data untuk image uploads
+    \item \textbf{JSON}: Data format untuk API responses
+\end{itemize}
+
+\newpage
+
+\section{Functional Requirements}
+
+\subsection{Daftar Kebutuhan Fungsional}
+
+\begin{longtable}{|p{1.2cm}|p{5.5cm}|p{6.5cm}|}
+\hline
+\textbf{ID} & \textbf{Kebutuhan Fungsional} & \textbf{Penjelasan} \\
+\hline
+FR-01 & QR Code Table Access & Sistem akses menu melalui QR code unik per meja dengan format TBL + 6 karakter alphanumeric \\
+\hline
+FR-02 & Session-based Shopping Cart & Cart management tanpa login menggunakan session storage dengan real-time updates \\
+\hline
+FR-03 & Menu Management dengan UUID & CRUD menu dengan UUID identifier, kategori, gambar upload, harga, dan availability status \\
+\hline
+FR-04 & Menu Options System & Sistem opsi menu dinamis (size, sugar level, ice level) dengan price calculation \\
+\hline
+FR-05 & Category Management & Pengelolaan kategori menu dengan relasi one-to-many ke menu items \\
+\hline
+FR-06 & Table Management & CRUD meja dengan kode unik, assignment orders, dan status tracking \\
+\hline
+FR-07 & Order Processing & Checkout system dengan customer name input dan table assignment validation \\
+\hline
+FR-08 & Multi-level Order Status & Status tracking per item (pending → processing → done) dengan kitchen/bar separation \\
+\hline
+FR-09 & Kitchen Dashboard & Real-time interface untuk food items dengan filter dan quick actions \\
+\hline
+FR-10 & Bar Dashboard & Dedicated interface untuk beverage items dengan status management \\
+\hline
+FR-11 & Admin Dashboard & Overview dengan statistik, charts, dan system monitoring \\
+\hline
+FR-12 & Reporting System & Sales report dengan date range filter, export functionality, dan revenue analytics \\
+\hline
+FR-13 & User Role Management & Spatie permission-based system dengan roles: super admin, admin, kitchen, bar \\
+\hline
+FR-14 & Content Management & Dynamic FAQ dan Footer management untuk website content \\
+\hline
+FR-15 & Search \& Filter & Advanced menu search dengan kategori filter dan clean URL routing \\
+\hline
+FR-16 & Image Upload System & File upload dengan validation untuk menu images dan storage management \\
+\hline
+FR-17 & Order History & Comprehensive order tracking dengan detailed item breakdown dan status history \\
+\hline
+FR-18 & Price Calculation Engine & Automatic total calculation termasuk menu options dengan real-time updates \\
+\hline
+FR-19 & Responsive Design & Mobile-first responsive interface untuk semua user roles \\
+\hline
+FR-20 & Dark Mode Support & Theme switching dengan persistent user preference \\
+\hline
+\end{longtable}
+
+\subsection{Use Case Diagram}
+\begin{center}
+\textit{[Use Case Diagram akan disisipkan di sini menggambarkan interaksi antara Customer, Kitchen Staff, dan Admin dengan sistem]}
+\end{center}
+
+\subsection{Use Case: QR Code Order Process}
+
+\subsubsection{Deskripsi Use Case}
+Guest customer mengakses menu melalui QR code, melakukan pemesanan dengan session-based cart, dan checkout tanpa registrasi.
+
+\subsubsection{Stimulus and Response}
+
+\begin{longtable}{|p{1cm}|p{6cm}|p{6cm}|}
+\hline
+\textbf{No} & \textbf{Action by User} & \textbf{Response from System} \\
+\hline
+1 & Customer scan QR code di meja & Sistem redirect ke /t/\{tableCode\} dan set session table \\
+\hline
+2 & Sistem validasi table code & Middleware verify.table mengecek format TBL[A-Z0-9]\{6\} dan redirect ke menu \\
+\hline
+3 & Customer browse menu products & Sistem load menu dengan kategori filter dan search functionality \\
+\hline
+4 & Customer klik produk dan pilih opsi & Sistem tampilkan modal dengan menu options (size, sugar, ice level) \\
+\hline
+5 & Customer add to cart dengan quantity & Alpine.js update cart store dan localStorage, tampilkan badge count \\
+\hline
+6 & Customer akses keranjang & Sistem load cart items dari session dengan middleware verify.table \\
+\hline
+7 & Customer input nama dan checkout & Sistem validasi input, create order dengan OrderItems, clear cart \\
+\hline
+8 & Sistem generate order & Database transaction: Order + OrderItems dengan status 'pending' \\
+\hline
+9 & Customer receive confirmation & Redirect ke halaman sukses dengan order tracking info \\
+\hline
+\end{longtable}
+
+\subsection{Use Case: Kitchen \& Bar Operations}
+
+\subsubsection{Deskripsi Use Case}
+Kitchen dan Bar staff mengelola pesanan berdasarkan kategori menu dengan role-based permission system.
+
+\subsubsection{Stimulus and Response}
+
+\begin{longtable}{|p{1cm}|p{6cm}|p{6cm}|}
+\hline
+\textbf{No} & \textbf{Action by User} & \textbf{Response from System} \\
+\hline
+1 & Staff login dengan role kitchen/bar & Laravel authentication dengan Spatie permission check \\
+\hline
+2 & Kitchen staff akses /kitchen/orders & Sistem filter OrderItems untuk kategori food dengan status pending/processing \\
+\hline
+3 & Bar staff akses /kitchen/bar & Sistem filter OrderItems untuk kategori minuman (isMinuman() method) \\
+\hline
+4 & Staff lihat order detail & Sistem tampilkan customer name, table, items dengan opsi dan quantity \\
+\hline
+5 & Staff update item status to processing & PATCH request update individual OrderItem status, bukan order level \\
+\hline
+6 & Staff complete item (serve) & POST /kitchen/orders/\{order\}/serve dengan permission kitchen.serve \\
+\hline
+7 & Sistem check all items done & Method isCompleted() di Order model check semua items status = 'done' \\
+\hline
+8 & Auto-update order status & Order status menjadi completed jika semua OrderItems done \\
+\hline
+\end{longtable}
+
+\subsection{Use Case: Admin System Management}
+
+\subsubsection{Deskripsi Use Case}
+Admin dan Super Admin mengelola seluruh aspek sistem dengan granular permission controls.
+
+\subsubsection{Stimulus and Response}
+
+\begin{longtable}{|p{1cm}|p{6cm}|p{6cm}|}
+\hline
+\textbf{No} & \textbf{Action by User} & \textbf{Response from System} \\
+\hline
+1 & Admin login dengan role admin/super admin & Middleware auth + role:super admin|admin check permissions \\
+\hline
+2 & Admin akses dashboard & DashboardAdminController load statistik orders, revenue, dan charts \\
+\hline
+3 & Admin kelola products & AdminProductController dengan permissions: products.view|create|edit|delete \\
+\hline
+4 & Admin upload menu image & File validation (max 5MB), store ke storage/app/public/menu \\
+\hline
+5 & Admin manage tables & TablesController: CRUD tables dengan assign/unassign order functionality \\
+\hline
+6 & Admin view reports & ReportController dengan date filter, generate PDF/Excel export \\
+\hline
+7 & Super admin manage users & UserRoleController: role assignment, permission management \\
+\hline
+8 & Admin kelola content & FootersController dan FaQController untuk dynamic content \\
+\hline
+9 & System generate analytics & Real-time calculation total orders, revenue, popular items \\
+\hline
+\end{longtable}
+
+\subsection{Class Diagram}
+\begin{center}
+\textit{[Class Diagram akan disisipkan di sini menggambarkan hubungan antar kelas: User, Order, OrderItem, Menu, MenuOption, Category, Table]}
+\end{center}
+
+\textbf{Main Classes dengan Relationships:}
+\begin{itemize}
+    \item \textbf{User}: Laravel authentication dengan Spatie roles (super admin, admin, kitchen, bar)
+    \item \textbf{Order}: belongsTo(Tables), hasMany(OrderItem), method isCompleted() untuk status checking
+    \item \textbf{OrderItem}: belongsTo(Order), belongsTo(Menu), fields: quantity, options(JSON), status, price
+    \item \textbf{Menu}: belongsTo(Category), hasMany(MenuOption), UUID trait, method isMinuman()
+    \item \textbf{MenuOption}: belongsTo(Menu), fields: name, additional\_price, option\_type
+    \item \textbf{Category}: hasMany(Menu), fields: name, description
+    \item \textbf{Tables}: hasMany(Order), fields: name, code(TBL+6chars), status
+    \item \textbf{Footers}: key-value store untuk dynamic content management
+    \item \textbf{FaQ}: Content management untuk frequently asked questions
+\end{itemize}
+
+\textbf{Key Traits \& Features:}
+\begin{itemize}
+    \item \textbf{HasUuid}: Custom trait untuk UUID generation di Menu model
+    \item \textbf{JsonResponseTrait}: Standardized API responses
+    \item \textbf{Laravel Permission}: Role dan permission management dengan database
+    \item \textbf{Factory \& Seeder}: Data population untuk development dan testing
+\end{itemize}
+
+\newpage
+
+\section{Non Functional Requirements}
+
+\begin{longtable}{|p{1.2cm}|p{2.8cm}|p{9cm}|}
+\hline
+\textbf{ID} & \textbf{Parameter} & \textbf{Kebutuhan} \\
+\hline
+NFR-01 & Availability & Sistem tersedia 99.5\% uptime selama jam operasional (06:00-23:00) dengan graceful degradation \\
+\hline
+NFR-02 & Reliability & Error rate < 0.01\% untuk order transactions, dengan comprehensive error logging \\
+\hline
+NFR-03 & Ergonomy & Mobile-first responsive design, maksimal 3 tap untuk order completion, intuitive navigation \\
+\hline
+NFR-04 & Portability & Laravel deployment compatible dengan shared hosting, VPS, dan cloud platforms \\
+\hline
+NFR-05 & Memory & Server memory usage < 1GB untuk 50 concurrent users, optimized query dengan Eloquent \\
+\hline
+NFR-06 & Response Time & Page load < 2 detik, AJAX requests < 1 detik, image optimization dengan lazy loading \\
+\hline
+NFR-07 & Safety & N/A (no safety-critical operations) \\
+\hline
+NFR-08 & Security & Laravel built-in: CSRF protection, SQL injection prevention, XSS filtering, bcrypt password hashing, rate limiting \\
+\hline
+NFR-09 & Scalability & Handle 100+ orders/day, 25 concurrent sessions, database indexing untuk performance \\
+\hline
+NFR-10 & Performance & Vite asset optimization, lazy loading images, Redis session caching (optional) \\
+\hline
+NFR-11 & Bahasa Komunikasi & Bahasa Indonesia konsisten di seluruh interface, clear error messages \\
+\hline
+NFR-12 & Branding & Consistent Coffee Shop branding dengan orange/amber color scheme, logo di setiap page \\
+\hline
+NFR-13 & Browser Compatibility & Progressive enhancement: Chrome 90+, Firefox 88+, Safari 14+, iOS Safari, Android Chrome \\
+\hline
+NFR-14 & Mobile UX & Touch-optimized interface, swipe gestures, mobile-first cart management \\
+\hline
+NFR-15 & Data Integrity & Database migrations dengan rollback, soft deletes untuk critical data, audit trails \\
+\hline
+NFR-16 & Session Management & Secure session handling untuk cart persistence, auto-cleanup expired sessions \\
+\hline
+NFR-17 & File Upload & Image validation (JPEG/PNG, max 5MB), automatic resize, storage quota management \\
+\hline
+NFR-18 & Real-time Updates & Alpine.js reactive components untuk cart updates tanpa page refresh \\
+\hline
+NFR-19 & SEO Friendly & Clean URLs, meta tags, structured data untuk search engines \\
+\hline
+NFR-20 & Accessibility & WCAG 2.1 Level A compliance, keyboard navigation, screen reader compatibility \\
+\hline
+\end{longtable}
+
+\section{Arsitektur Sistem}
+
+\subsection{Technology Stack}
+\begin{itemize}
+    \item \textbf{Backend}: Laravel 12 (PHP 8.1+) dengan MVC architecture
+    \item \textbf{Database}: MySQL dengan Eloquent ORM dan migration system  
+    \item \textbf{Frontend}: Blade templates + Tailwind CSS + Alpine.js
+    \item \textbf{Authentication}: Laravel Breeze dengan Spatie Laravel Permission
+    \item \textbf{Asset Building}: Vite untuk development dan production builds
+    \item \textbf{Session Storage}: File-based session untuk cart management
+\end{itemize}
+
+\subsection{Key Design Patterns}
+\begin{itemize}
+    \item \textbf{Repository Pattern}: Service layer untuk business logic separation
+    \item \textbf{Observer Pattern}: Model events untuk automated status updates
+    \item \textbf{Factory Pattern}: Database seeding dan testing data generation
+    \item \textbf{Middleware Pattern}: Request filtering dan authentication
+    \item \textbf{Component Pattern}: Reusable Blade components
+\end{itemize}
+
+\subsection{Database Schema Highlights}
+\begin{itemize}
+    \item \textbf{Users}: Role-based dengan permissions granular
+    \item \textbf{Orders}: Timestamped dengan soft deletes
+    \item \textbf{OrderItems}: Individual item tracking dengan JSON options
+    \item \textbf{Menus}: UUID-based dengan image storage
+    \item \textbf{Tables}: Unique code generation dengan assignment tracking
+\end{itemize}
+
+\section{Kesimpulan}
+
+Coffee Shop Order System merupakan solusi modern dan komprehensif yang mengimplementasikan best practices dalam web development menggunakan Laravel ecosystem. Sistem ini dirancang khusus untuk kebutuhan coffee shop dengan fokus pada user experience dan operational efficiency.
+
+\subsection{Keunggulan Sistem:}
+\begin{itemize}
+    \item \textbf{QR Code Integration} - Contactless ordering dengan table-based session management
+    \item \textbf{Role-based Operations} - Terpisah antara kitchen dan bar dengan granular permissions
+    \item \textbf{Real-time Cart Management} - Alpine.js reactive components tanpa page refresh
+    \item \textbf{Comprehensive Reporting} - Analytics dan export functionality untuk business insights
+    \item \textbf{Mobile-first Design} - Responsive interface optimized untuk smartphone dan tablet
+    \item \textbf{Scalable Architecture} - Laravel framework dengan room untuk future enhancements
+\end{itemize}
+
+\subsection{Business Impact:}
+\begin{itemize}
+    \item Reduce order taking time dengan self-service QR ordering
+    \item Improve kitchen efficiency dengan role-based task separation  
+    \item Better inventory management dengan real-time menu availability
+    \item Enhanced customer experience dengan order tracking
+    \item Data-driven decision making dengan comprehensive reporting
+\end{itemize}
+
+\subsection{Technical Excellence:}
+\begin{itemize}
+    \item Modern PHP framework dengan security best practices
+    \item Clean code architecture dengan separation of concerns
+    \item Comprehensive testing capability dengan factories dan seeders
+    \item Production-ready dengan optimization dan caching strategies
+    \item Maintainable codebase dengan clear documentation
+\end{itemize}
+
+Dokumen SRS ini memberikan blueprint lengkap untuk implementasi sistem yang robust, scalable, dan user-friendly. Setiap requirement telah disesuaikan dengan implementasi aktual untuk memastikan akurasi dan relevansi dalam pengembangan berkelanjutan.
+
+\end{document}

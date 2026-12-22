@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* FAQ Chatbot Styles */
+.category-tab.active {
+    @apply bg-orange-500 text-white shadow-lg;
+}
+
+/* Custom scrollbar for chat messages */
+#chatMessages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chatMessages::-webkit-scrollbar-track {
+    @apply bg-gray-100 dark:bg-gray-700 rounded-full;
+}
+
+#chatMessages::-webkit-scrollbar-thumb {
+    @apply bg-orange-300 dark:bg-orange-600 rounded-full;
+}
+
+#chatMessages::-webkit-scrollbar-thumb:hover {
+    @apply bg-orange-400 dark:bg-orange-500;
+}
+
+/* Smooth animations */
+.faq-item {
+    transition: all 0.3s ease-out;
+}
+
+/* Typing animation enhancement */
+@keyframes bounce {
+
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+
+    30% {
+        transform: translateY(-10px);
+    }
+}
+
+.animate-bounce {
+    animation: bounce 1.4s infinite;
+}
